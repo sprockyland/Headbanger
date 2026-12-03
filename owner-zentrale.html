@@ -1917,11 +1917,6 @@
     gesamterVerlauf = [];
     const cacherMap = new Map();
 
-    let latestTele = {
-      cacher: "", ort: "Berlin (DE)", device: "", os: "",
-      browser: "", hardware: "", display: "", akku: "", netzwerk: ""
-    };
-
     Object.keys(data).forEach(k => {
       const node = data[k];
       if (!node || typeof node !== "object") return;
@@ -1970,16 +1965,6 @@
             }
             cacherMap.get(normRawId).events.push(evObj);
           }
-
-          if (logKey !== "_gb_sync" && displayId && displayId !== "k.A." && displayId !== "Unbekannt") latestTele.cacher = displayId;
-          if (log.geraet && log.geraet !== "k.A." && log.geraet !== "Logbuch") latestTele.device = log.geraet;
-          if (log.os && log.os !== "k.A.") latestTele.os = log.os;
-          if (log.browser && log.browser !== "k.A.") latestTele.browser = log.browser;
-          if (log.ort && log.ort !== "k.A.") latestTele.ort = log.ort;
-          if (log.hardware && log.hardware !== "k.A.") latestTele.hardware = log.hardware;
-          if (log.aufloesung && log.aufloesung !== "k.A.") latestTele.display = log.aufloesung.split(" (")[0];
-          if (log.akku && log.akku !== "k.A.") latestTele.akku = log.akku;
-          if (log.netzwerk && log.netzwerk !== "k.A.") latestTele.netzwerk = log.netzwerk;
         });
       }
     });
@@ -2052,7 +2037,6 @@
         const idleMs = Math.max(0, nowTs - lastTs);
         const isStalled = !isFinished && (idleMs > STALLED_THRESHOLD_MS);
 
-        // Fortschritt in % (6 Stationen + Diplom = 7 Meilensteine, oder mindestens Stationsanzahl)
         const pct = isFinished
           ? 100
           : Math.min(95, Math.round((completedStations.size / 6) * 100));
@@ -2112,7 +2096,7 @@
 
     // Live-Alarm (priorisiert neueste Aktion neuer Cacher, sonst letzte Aktion allgemein)
     const newestNewEvs = [...gesamterVerlauf]
-      .filter(e => e.rawId !== PROTECTED_VIP_ID)
+      .filter(e => e.rawId !== PROTECTED_VIP_ID && e.logKey !== "_gb_sync")
       .sort((a, b) => b.ts - a.ts);
     const newestAllEvs = [...gesamterVerlauf].sort((a, b) => b.ts - a.ts);
 
@@ -2156,14 +2140,12 @@
 
         const barCls = c.isFinished ? "done" : (c.isStalled ? "stalled" : "");
 
-        // 6 Stations-Chips + Diplom-Chip
         const chipsHtml = STATION_ITEMS.map((st, idx) => {
           const num = idx + 1;
           const hit = c.completedStations.has(num);
           return `<span class="st-chip ${hit ? 'hit' : ''}">${hit ? '✓' : '○'} ${st.short}</span>`;
         }).join("") + `<span class="st-chip ${c.hasDiplom ? 'diplom-hit' : ''}">${c.hasDiplom ? '🎓 Diplom' : '○ Diplom'}</span>`;
 
-        // Vergleichshinweis zu Christian bei Finishern
         let benchHtml = "";
         if (c.isFinished && chrisBenchmarkMs !== null) {
           const diff = c.activeDurationMs - chrisBenchmarkMs;
@@ -2175,7 +2157,6 @@
           benchHtml = `<div class="cm-bench-note">⚖️ Richtwert-Vergleich: <strong>${relTxt}</strong></div>`;
         }
 
-        // Aufklappbare Einzel-Schritte
         const stepsHtml = c.events.map((st, idx) => {
           const deltaStr = idx === 0 ? "START" : "+" + formatDuration(st.ts - c.startTs);
           const cls = idx === 0 ? "start" : ((st.seite === "Diplom Seite" || st.seite === "Station 6 check") ? "diplom" : "");
@@ -2246,19 +2227,40 @@
 
     /* =====================================================
        C) TELEMETRIE, TOP-AKTIVITÄTEN & LIVE-TIMELINE
+       (Immer zeitlich allerletzter Cacher, nicht alphabetisch!)
        ===================================================== */
-    document.getElementById("teleCacher").textContent = latestTele.cacher || "Unbekannt";
-    document.getElementById("teleOrt").textContent = latestTele.ort || "Berlin (DE)";
-    document.getElementById("teleOs").textContent =
-      (latestTele.os || latestTele.device || "-") + (latestTele.browser ? ` · ${latestTele.browser}` : "");
-    document.getElementById("teleHw").textContent =
-      (latestTele.hardware || "Standard") + (latestTele.display ? ` · ${latestTele.display}` : "");
+    const realEventsSorted = [...gesamterVerlauf]
+      .filter(e => e.logKey !== "_gb_sync")
+      .sort((a, b) => b.ts - a.ts);
 
-    if (latestTele.akku || latestTele.netzwerk) {
-      document.getElementById("teleAkkuWrap").style.display = "block";
-      document.getElementById("teleNetWrap").style.display = "block";
-      document.getElementById("teleAkku").textContent = latestTele.akku || "k.A.";
-      document.getElementById("teleNet").textContent = latestTele.netzwerk || "Mobil / WLAN";
+    const lastRealEv = realEventsSorted[0] || null;
+
+    if (lastRealEv) {
+      document.getElementById("teleCacher").innerHTML =
+        `${escapeHtml(lastRealEv.besucherId)} <span style="display:block; font-size:0.72rem; font-weight:400; color:var(--muted);">bei: ${escapeHtml(lastRealEv.seite)}</span>`;
+      document.getElementById("teleOrt").textContent =
+        (lastRealEv.ort && lastRealEv.ort !== "k.A.") ? lastRealEv.ort : "Berlin (DE)";
+      document.getElementById("teleOs").textContent =
+        ((lastRealEv.os && lastRealEv.os !== "k.A.") ? lastRealEv.os : (lastRealEv.geraet || "-")) +
+        ((lastRealEv.browser && lastRealEv.browser !== "k.A.") ? ` · ${lastRealEv.browser}` : "");
+      document.getElementById("teleHw").textContent =
+        ((lastRealEv.hardware && lastRealEv.hardware !== "k.A.") ? lastRealEv.hardware : "Standard") +
+        ((lastRealEv.aufloesung && lastRealEv.aufloesung !== "k.A.") ? ` · ${lastRealEv.aufloesung.split(" (")[0]}` : "");
+
+      if ((lastRealEv.akku && lastRealEv.akku !== "k.A.") || (lastRealEv.netzwerk && lastRealEv.netzwerk !== "k.A.")) {
+        document.getElementById("teleAkkuWrap").style.display = "block";
+        document.getElementById("teleNetWrap").style.display = "block";
+        document.getElementById("teleAkku").textContent = lastRealEv.akku || "k.A.";
+        document.getElementById("teleNet").textContent = lastRealEv.netzwerk || "Mobil / WLAN";
+      } else {
+        document.getElementById("teleAkkuWrap").style.display = "none";
+        document.getElementById("teleNetWrap").style.display = "none";
+      }
+    } else {
+      document.getElementById("teleCacher").textContent = "Keine Daten";
+      document.getElementById("teleOrt").textContent = "Berlin (DE)";
+      document.getElementById("teleOs").textContent = "-";
+      document.getElementById("teleHw").textContent = "-";
     }
 
     document.getElementById("topBarsList").innerHTML = ALL_KEYS.map(k => {
