@@ -1,0 +1,1382 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SchmerzKompass" />
+  <title>SchmerzKompass – Einfaches Schmerz-Tagebuch</title>
+
+  <!-- Platzhalter für dynamisch generierte hochauflösende PNG-App-Icons (512x512 & 180x180) -->
+  <link id="app-icon" rel="icon" type="image/png" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+
+  <!-- Tailwind CSS für responsives Mobile-First-Design -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-200 selection:text-teal-900 pb-28">
+
+  <!-- =====================================================================
+       KOPFZEILE MIT EIGENEM SVG-LOGO & HILFE-BUTTON
+  ====================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Kreatives Eigenes SVG-Logo: SchmerzKompass (Kompassnadel + Herz-Puls-Linie) -->
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-800 flex items-center justify-center shadow-md shadow-teal-700/20 shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Äußerer Kompassring -->
+            <circle cx="32" cy="32" r="24" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9"/>
+            <!-- Himmelsrichtungs-Markierungen -->
+            <path d="M32 4V9M32 55V60M4 32H9M55 32H60" stroke="#99f6e4" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Kompassnadel Nord (Weiß) & Süd (Warmes Bernstein) -->
+            <polygon points="32,12 38,31 26,31" fill="#ffffff"/>
+            <polygon points="32,52 38,33 26,33" fill="#fbbf24"/>
+            <!-- Feiner Puls-Punkt in der Mitte -->
+            <circle cx="32" cy="32" r="3.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+            Schmerz<span class="text-teal-700">Kompass</span>
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">Auslöser erkennen · Einfach notieren</p>
+        </div>
+      </div>
+
+      <!-- Hilfe-Button für Handy-Installation -->
+      <button
+        type="button"
+        id="btn-toggle-help"
+        aria-label="Anleitung für das Handy öffnen"
+        class="min-h-[44px] px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-800 text-xs font-semibold flex items-center gap-1.5 transition border border-teal-200/70"
+      >
+        <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Handy-App</span>
+      </button>
+    </div>
+
+    <!-- Aufklappbare Info-Box: Wie speichere ich die HTML auf dem Handy-Startbildschirm? -->
+    <div id="help-drawer" class="hidden bg-teal-900 text-white border-t border-teal-800">
+      <div class="max-w-lg mx-auto px-4 py-4 text-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-teal-200 flex items-center gap-2">
+            📱 Als App mit eigenem Logo auf den Startbildschirm
+          </span>
+          <button type="button" id="btn-close-help" class="text-teal-200 hover:text-white p-1 font-bold text-base">✕</button>
+        </div>
+        <p class="text-teal-50 text-xs leading-relaxed">
+          Deine Einträge bleiben <strong>100 % privat und offline</strong> auf deinem Handy. Damit Android &amp; iOS das <strong>SchmerzKompass-Logo</strong> statt des HTML-Symbols anzeigen, generiert die App automatisch ein hochauflösendes PNG-Icon.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+          <div class="bg-teal-800/80 p-2.5 rounded-xl border border-teal-700 space-y-1">
+            <div class="font-bold text-amber-300">🤖 Android (Chrome)</div>
+            <p class="text-teal-100">Oben rechts auf <strong>⋮ Menü</strong> tippen → <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
+            <p class="text-[11px] text-teal-200/90 leading-snug pt-0.5">
+              <strong>Wichtiger Hinweis:</strong> Bei lokal gespeicherten Dateien (<code>file://</code>) blockiert Android aus Sicherheitsgründen manchmal eigene Verknüpfungs-Icons. Öffnest du die Datei über einen Weblink (z. B. kostenlos via GitHub Pages / Netlify Drop) oder eine kleine lokale Server-App, erscheint sofort das echte Kompass-Logo!
+            </p>
+          </div>
+          <div class="bg-teal-800/80 p-2.5 rounded-xl border border-teal-700 space-y-1">
+            <div class="font-bold text-amber-300">🍎 iPhone / iPad (Safari)</div>
+            <p class="text-teal-100">Unten auf das <strong>Teilen-Symbol (↑)</strong> tippen → <strong>„Zum Home-Bildschirm“</strong> wählen.</p>
+            <p class="text-[11px] text-teal-200/90 leading-snug pt-0.5">
+              Safari übernimmt das generierte 180×180 PNG-Logo direkt als App-Symbol auf deinen Home-Bildschirm.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HAUPTBEREICH (CONTAINER MAX-W-LG FÜR PERFEKTE SMARTPHONE-ERGONOMIE)
+  ====================================================================== -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+
+    <!-- ===================================================================
+         ANSICHT 1: SCHNELLEINGABE ("+ NEUER EINTRAG" / BEARBEITEN)
+    ==================================================================== -->
+    <section id="view-entry" class="space-y-4">
+      <!-- Hinweisbanner beim Bearbeiten eines bestehenden Eintrags -->
+      <div id="edit-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-xs">
+        <div class="text-xs font-bold flex items-center gap-2">
+          <span>✏️</span>
+          <span>Eintrag wird bearbeitet</span>
+        </div>
+        <button type="button" id="btn-cancel-edit" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 transition">
+          Abbrechen
+        </button>
+      </div>
+
+      <form id="pain-form" class="space-y-4" novalidate>
+
+        <!-- SCHRITT 1: DATUM & UHRZEIT -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="input-datetime" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold flex items-center justify-center">1</span>
+              Wann ist es passiert?
+            </label>
+            <span id="time-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+              Gerade eben
+            </span>
+          </div>
+
+          <!-- Großes Touch-Feld für Datum & Uhrzeit -->
+          <input
+            type="datetime-local"
+            id="input-datetime"
+            required
+            class="w-full min-h-[50px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
+          />
+
+          <!-- Schnell-Buttons für Zeitversatz -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-offset="0" class="time-preset-btn min-h-[44px] rounded-xl text-xs font-bold bg-teal-600 text-white shadow-sm active:scale-95 transition">
+              Jetzt
+            </button>
+            <button type="button" data-offset="15" class="time-preset-btn min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+              -15 Min
+            </button>
+            <button type="button" data-offset="60" class="time-preset-btn min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+              -1 Std
+            </button>
+            <button type="button" data-offset="1440" class="time-preset-btn min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+              Gestern
+            </button>
+          </div>
+        </div>
+
+        <!-- SCHRITT 2: WELCHER SCHMERZ & STÄRKE -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="input-pain" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold flex items-center justify-center">2</span>
+              Welcher Schmerz?
+            </label>
+            <span class="text-xs text-slate-400">Tippen oder schreiben</span>
+          </div>
+
+          <!-- Große Schnellauswahl-Chips (Standard + eigene gemerkte Schmerzen) -->
+          <div id="pain-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Wird dynamisch per JS befüllt -->
+          </div>
+
+          <!-- Freitextfeld für individuelle Schmerzart / genauere Stelle -->
+          <input
+            type="text"
+            id="input-pain"
+            placeholder="z.B. Stechen rechts im unteren Rücken..."
+            required
+            class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
+          />
+
+          <!-- Dezenter, optionaler 1–10 Schmerzstärke-Slider (Standard: 5) -->
+          <div class="pt-1.5 bg-slate-50/90 p-3 rounded-xl border border-slate-200/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="input-intensity" class="text-xs font-semibold text-slate-600">
+                Schmerzstärke (optional, 1–10):
+              </label>
+              <span id="intensity-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                5 / 10 · Mittel
+              </span>
+            </div>
+            <input
+              type="range"
+              id="input-intensity"
+              min="1"
+              max="10"
+              value="5"
+              class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
+            />
+            <div class="flex justify-between text-[10px] font-semibold text-slate-400 px-0.5">
+              <span>1 (Kaum spürbar)</span>
+              <span>5 (Mittel)</span>
+              <span>10 (Sehr stark)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCHRITT 3: WAS HABE ICH DAVOR GEMACHT? -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="input-activity" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold flex items-center justify-center">3</span>
+              Was habe ich davor gemacht?
+            </label>
+          </div>
+
+          <!-- Eingabefeld für vorherige Tätigkeit -->
+          <input
+            type="text"
+            id="input-activity"
+            placeholder="z.B. Lang gesessen, Kaffee, schwer gehoben..."
+            class="w-full min-h-[50px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
+          />
+
+          <!-- Schnell-Tags (Standard + zuletzt genutzte Aktivitäten) -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-semibold text-slate-500">Schnell auswählen (Mehrfach möglich):</span>
+            <div id="activity-tags" class="flex flex-wrap gap-2">
+              <!-- Wird per JS mit Standard- & eigenen letzten Aktivitäten befüllt -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PROMINENTER SPEICHERN-BUTTON -->
+        <button
+          type="submit"
+          id="btn-submit-form"
+          class="w-full min-h-[56px] rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-teal-700/25 flex items-center justify-center gap-2.5 transition cursor-pointer"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span id="btn-submit-label">Eintrag speichern</span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- ===================================================================
+         ANSICHT 2: VERLAUF & MUSTERERKENNUNG ("VERLAUF & MUSTER")
+    ==================================================================== -->
+    <section id="view-history" class="hidden space-y-5">
+
+      <!-- MUSTER-AUSWERTUNG (ZUSAMMENHÄNGE AUF EINEN BLICK) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="text-lg">🔍</span> Erkannte Zusammenhänge
+          </h2>
+          <span id="total-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+            0 Einträge
+          </span>
+        </div>
+
+        <!-- Muster-Inhalt wird dynamisch gerendert -->
+        <div id="patterns-container" class="space-y-3">
+          <p class="text-sm text-slate-500">Noch keine Einträge vorhanden. Starte mit deinem ersten Eintrag!</p>
+        </div>
+      </div>
+
+      <!-- FILTER & CHRONOLOGISCHER VERLAUF -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Chronologischer Verlauf</h3>
+          <select
+            id="filter-pain"
+            aria-label="Nach Schmerzart filtern"
+            class="min-h-[42px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          >
+            <option value="ALL">Alle Schmerzen</option>
+          </select>
+        </div>
+
+        <!-- Kartenliste der Einträge -->
+        <div id="entries-list" class="space-y-3">
+          <!-- Karten werden per JS eingefügt -->
+        </div>
+      </div>
+
+      <!-- EXPORT & BACKUP BEREICH (FÜR ARZT & HANDY-SICHERUNG) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+          <span>💾</span> Export & Datensicherung
+        </h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Exportiere deine Übersicht als Tabelle für deinen Arztbesuch oder sichere deine Daten als Backup-Datei.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            id="btn-export-csv"
+            class="min-h-[48px] px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-900 border border-teal-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+          >
+            <span>📊</span> Als CSV / Excel laden
+          </button>
+          <button
+            type="button"
+            id="btn-export-json"
+            class="min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 border border-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+          >
+            <span>📥</span> Backup speichern (JSON)
+          </button>
+        </div>
+
+        <!-- Backup wiederherstellen -->
+        <div class="pt-1">
+          <label for="input-import-json" class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-dashed border-slate-300 hover:border-teal-500 text-slate-600 hover:text-teal-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+            <span>📤</span> Backup-Datei laden (JSON wiederherstellen)
+          </label>
+          <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       UNTERE TAB-NAVIGATION (EINHAND-BEDIENUNG MIT DAUMEN)
+  ====================================================================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+    <div class="max-w-lg mx-auto px-4 py-2 grid grid-cols-2 gap-3">
+      <button
+        type="button"
+        id="tab-entry"
+        class="min-h-[52px] rounded-2xl bg-teal-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>Neuer Eintrag</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-history"
+        class="min-h-[52px] rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95 relative"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Verlauf & Muster</span>
+        <span id="nav-badge" class="hidden ml-0.5 px-2 py-0.5 text-[11px] font-extrabold rounded-full bg-teal-600 text-white">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       TOAST-BENACHRICHTIGUNG & EIGENER BESTÄTIGUNGSDIALOG (STATT ALERT/CONFIRM)
+  ====================================================================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2"
+  >
+    <div id="toast-inner" class="px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-xl flex items-center gap-2.5 whitespace-nowrap">
+      <span id="toast-icon">✅</span>
+      <span id="toast-text">Gespeichert!</span>
+    </div>
+  </div>
+
+  <!-- Bestätigungs-Modal zum Löschen -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h4 class="text-base font-extrabold text-slate-900">Eintrag wirklich löschen?</h4>
+      <p class="text-sm text-slate-600">Dieser Eintrag wird dauerhaft aus deinem Schmerz-Tagebuch entfernt.</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="btn-cancel-delete" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">
+          Abbrechen
+        </button>
+        <button type="button" id="btn-confirm-delete" class="min-h-[46px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">
+          Ja, löschen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIK: PNG-ICON-GENERATOR, DATENHALTUNG & MUSTERERKENNUNG
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Konstanten & Speicher-Schlüssel ---
+      const STORAGE_KEY = 'schmerzkompass_entries_v1';
+      const DEFAULT_PAINS = [
+        { label: 'Kopf', value: 'Kopfschmerzen', icon: '🤕' },
+        { label: 'Rücken', value: 'Rückenschmerzen', icon: '🦴' },
+        { label: 'Nacken', value: 'Nacken / Schulter', icon: '💆' },
+        { label: 'Knie', value: 'Knieschmerzen', icon: '🦵' },
+        { label: 'Gelenke', value: 'Gelenkschmerzen', icon: '🦾' },
+        { label: 'Bauch', value: 'Bauch / Magen', icon: '🤢' },
+        { label: 'Muskel', value: 'Muskelschmerzen', icon: '💪' },
+        { label: 'Sonstiges', value: 'Sonstiger Schmerz', icon: '⚡' }
+      ];
+      const DEFAULT_ACTIVITIES = [
+        'Lang gesessen',
+        'Sport / Bewegung',
+        'Autofahren',
+        'Computer / Handy',
+        'Schwer gehoben',
+        'Schlecht geschlafen',
+        'Stress',
+        'Essen / Trinken'
+      ];
+
+      // --- App-Zustand ---
+      let entries = [];
+      let pendingDeleteId = null;
+      let editingEntryId = null;
+
+      // --- DOM-Elemente ---
+      const form = document.getElementById('pain-form');
+      const editBanner = document.getElementById('edit-banner');
+      const btnCancelEdit = document.getElementById('btn-cancel-edit');
+      const btnSubmitLabel = document.getElementById('btn-submit-label');
+
+      const inputDatetime = document.getElementById('input-datetime');
+      const timeBadge = document.getElementById('time-badge');
+      const painChipsContainer = document.getElementById('pain-chips');
+      const inputPain = document.getElementById('input-pain');
+      const inputIntensity = document.getElementById('input-intensity');
+      const intensityBadge = document.getElementById('intensity-badge');
+      const inputActivity = document.getElementById('input-activity');
+      const activityTagsContainer = document.getElementById('activity-tags');
+
+      const viewEntry = document.getElementById('view-entry');
+      const viewHistory = document.getElementById('view-history');
+      const tabEntry = document.getElementById('tab-entry');
+      const tabHistory = document.getElementById('tab-history');
+      const navBadge = document.getElementById('nav-badge');
+
+      const patternsContainer = document.getElementById('patterns-container');
+      const entriesList = document.getElementById('entries-list');
+      const totalCountBadge = document.getElementById('total-count-badge');
+      const filterPainSelect = document.getElementById('filter-pain');
+
+      const confirmModal = document.getElementById('confirm-modal');
+      const btnCancelDelete = document.getElementById('btn-cancel-delete');
+      const btnConfirmDelete = document.getElementById('btn-confirm-delete');
+
+      // ===================================================================
+      // 1. INITIALISIERUNG & HOCHAUFLÖSENDES PNG-ICON + PWA MANIFEST
+      // ===================================================================
+      function init() {
+        setupAppIconsAndManifest();
+        loadEntries();
+        setDateTimeOffset(0);
+        updateIntensityUI(5);
+        renderPainChips();
+        renderActivityTags();
+        bindEvents();
+        updateNavBadge();
+      }
+
+      // Zeichnet das SchmerzKompass-Logo hochauflösend auf ein HTML5 Canvas (512x512 & 180x180)
+      // und erzeugt echte PNG Data-URLs, damit iOS Safari & Android Chrome das Logo statt eines HTML-Icons zeigen.
+      function generateCompassIconPng(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const s = size / 512; // Skalierungsfaktor für gestochen scharfe Vektor-Geometrie
+
+        ctx.save();
+        ctx.scale(s, s);
+
+        // 1. Edler dunkler/türkiser Verlaufshintergrund mit abgerundeten Ecken
+        const radius = 112;
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(512 - radius, 0);
+        ctx.quadraticCurveTo(512, 0, 512, radius);
+        ctx.lineTo(512, 512 - radius);
+        ctx.quadraticCurveTo(512, 512, 512 - radius, 512);
+        ctx.lineTo(radius, 512);
+        ctx.quadraticCurveTo(0, 512, 0, 512 - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.clip();
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+        bgGrad.addColorStop(0, '#0f766e');
+        bgGrad.addColorStop(0.55, '#115e59');
+        bgGrad.addColorStop(1, '#042f2e');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Dezenter Lichtglanz oben links
+        const glowGrad = ctx.createRadialGradient(140, 120, 10, 180, 180, 320);
+        glowGrad.addColorStop(0, 'rgba(45, 212, 191, 0.28)');
+        glowGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // 2. Sanfte Puls-/Vitalwelle im Hintergrund des Kompasses
+        ctx.beginPath();
+        ctx.moveTo(44, 290);
+        ctx.lineTo(148, 290);
+        ctx.lineTo(182, 224);
+        ctx.lineTo(222, 344);
+        ctx.lineTo(258, 198);
+        ctx.lineTo(294, 316);
+        ctx.lineTo(324, 272);
+        ctx.lineTo(468, 272);
+        ctx.strokeStyle = 'rgba(153, 246, 228, 0.35)';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // 3. Äußerer Kompass-Ring
+        ctx.beginPath();
+        ctx.arc(256, 256, 178, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = 16;
+        ctx.stroke();
+
+        // Innerer feiner Skalenring
+        ctx.beginPath();
+        ctx.arc(256, 256, 150, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(153, 246, 228, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // 4. Himmelsrichtungs-Markierungen (N, O, S, W)
+        ctx.strokeStyle = '#99f6e4';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        const ticks = [
+          [256, 46, 256, 78],
+          [256, 434, 256, 466],
+          [46, 256, 78, 256],
+          [434, 256, 466, 256]
+        ];
+        ticks.forEach(([x1, y1, x2, y2]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        });
+
+        // 5. Kompass-Rose / Nadel (leicht geneigt auf 32° für dynamischen Fokus)
+        ctx.save();
+        ctx.translate(256, 256);
+        ctx.rotate((28 * Math.PI) / 180);
+
+        // Nord-Spitze (Strahlendes Weiß)
+        ctx.beginPath();
+        ctx.moveTo(0, -138);
+        ctx.lineTo(36, 0);
+        ctx.lineTo(-36, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Süd-Spitze (Warmes Bernstein-Gold)
+        ctx.beginPath();
+        ctx.moveTo(0, 138);
+        ctx.lineTo(36, 0);
+        ctx.lineTo(-36, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        // Zentraler Kompass-Pivot
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f766e';
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function setupAppIconsAndManifest() {
+        try {
+          const png512 = generateCompassIconPng(512);
+          const png180 = generateCompassIconPng(180);
+
+          // Setzt echtes PNG Favicon & Apple Touch Icon im <head>
+          const iconLink = document.getElementById('app-icon');
+          const appleLink = document.getElementById('apple-touch-icon');
+          if (iconLink) iconLink.href = png512;
+          if (appleLink) appleLink.href = png180;
+
+          // Erzeugt dynamisches Web App Manifest als Blob mit PNG-Icon ("any maskable")
+          const manifest = {
+            name: 'SchmerzKompass',
+            short_name: 'SchmerzKompass',
+            description: 'Einfaches Schmerz-Tagebuch zur Erkennung von Auslösern und Mustern.',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#0f766e',
+            icons: [
+              {
+                src: png180,
+                sizes: '180x180',
+                type: 'image/png',
+                purpose: 'any'
+              },
+              {
+                src: png512,
+                sizes: '512x512',
+                type: 'image/png',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        } catch (e) {
+          // Fallback falls Canvas/Blob im eingeschränkten Kontext blockiert wird
+        }
+      }
+
+      // ===================================================================
+      // 2. DATENSPEICHERUNG (LOCALSTORAGE)
+      // ===================================================================
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          entries = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(entries)) entries = [];
+        } catch (err) {
+          entries = [];
+          showToast('Hinweis: Lokaler Speicher eingeschränkt.', '⚠️');
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+          updateNavBadge();
+        } catch (err) {
+          showToast('Speichern fehlgeschlagen!', '❌');
+        }
+      }
+
+      function updateNavBadge() {
+        if (entries.length > 0) {
+          navBadge.textContent = entries.length;
+          navBadge.classList.remove('hidden');
+        } else {
+          navBadge.classList.add('hidden');
+        }
+      }
+
+      // ===================================================================
+      // 3. ZEIT-, SCHMERZ- & AKTIVITÄTS-HILFSFUNKTIONEN
+      // ===================================================================
+      function formatForDatetimeLocal(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return (
+          date.getFullYear() +
+          '-' +
+          pad(date.getMonth() + 1) +
+          '-' +
+          pad(date.getDate()) +
+          'T' +
+          pad(date.getHours()) +
+          ':' +
+          pad(date.getMinutes())
+        );
+      }
+
+      function setDateTimeOffset(minutesAgo) {
+        const target = new Date(Date.now() - minutesAgo * 60 * 1000);
+        inputDatetime.value = formatForDatetimeLocal(target);
+
+        document.querySelectorAll('.time-preset-btn').forEach((btn) => {
+          const isMatch = Number(btn.dataset.offset) === minutesAgo;
+          btn.className = isMatch
+            ? 'time-preset-btn min-h-[44px] rounded-xl text-xs font-bold bg-teal-600 text-white shadow-sm active:scale-95 transition'
+            : 'time-preset-btn min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition';
+        });
+
+        if (minutesAgo === 0) timeBadge.textContent = 'Gerade eben';
+        else if (minutesAgo === 15) timeBadge.textContent = 'Vor 15 Min.';
+        else if (minutesAgo === 60) timeBadge.textContent = 'Vor 1 Std.';
+        else if (minutesAgo === 1440) timeBadge.textContent = 'Gestern';
+      }
+
+      // Wandelt alte Text-Stärken ("Leicht", "Mittel", "Stark") oder Zahlen in 1-10 um
+      function normalizeIntensity(val) {
+        if (typeof val === 'number' && !isNaN(val)) return Math.min(10, Math.max(1, val));
+        const num = Number(val);
+        if (!isNaN(num) && num >= 1 && num <= 10) return num;
+        if (val === 'Leicht') return 3;
+        if (val === 'Stark') return 8;
+        return 5;
+      }
+
+      function getIntensityMeta(level) {
+        const n = normalizeIntensity(level);
+        if (n <= 3) {
+          return {
+            score: n,
+            label: 'Leicht',
+            badgeClass: 'bg-emerald-100 text-emerald-800'
+          };
+        }
+        if (n <= 6) {
+          return {
+            score: n,
+            label: 'Mittel',
+            badgeClass: 'bg-amber-100 text-amber-900'
+          };
+        }
+        return {
+          score: n,
+          label: 'Stark',
+          badgeClass: 'bg-rose-100 text-rose-800'
+        };
+      }
+
+      function updateIntensityUI(val) {
+        const meta = getIntensityMeta(val);
+        inputIntensity.value = meta.score;
+        intensityBadge.textContent = `${meta.score} / 10 · ${meta.label}`;
+        intensityBadge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
+      }
+
+      // Rendert Standard-Schmerzchips + bis zu 4 eigene gemerkte Schmerzarten
+      function renderPainChips() {
+        const customPains = [];
+        entries.forEach((e) => {
+          const p = (e.pain || '').trim();
+          if (
+            p &&
+            !DEFAULT_PAINS.some((d) => d.value.toLowerCase() === p.toLowerCase()) &&
+            !customPains.some((c) => c.toLowerCase() === p.toLowerCase())
+          ) {
+            customPains.push(p);
+          }
+        });
+
+        painChipsContainer.innerHTML = '';
+
+        DEFAULT_PAINS.forEach((item) => {
+          const btn = createPainChipButton(item.icon, item.label, item.value);
+          painChipsContainer.appendChild(btn);
+        });
+
+        customPains.slice(0, 4).forEach((customVal) => {
+          const btn = createPainChipButton('📌', customVal, customVal);
+          painChipsContainer.appendChild(btn);
+        });
+
+        highlightMatchingPainChip(inputPain.value);
+      }
+
+      function createPainChipButton(icon, label, value) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.pain = value;
+        btn.className =
+          'pain-chip min-h-[48px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 text-left flex items-center gap-2 text-sm font-semibold text-slate-700 transition active:scale-95';
+        btn.innerHTML = `<span class="text-lg shrink-0">${icon}</span><span class="truncate">${escapeHtml(label)}</span>`;
+        btn.addEventListener('click', () => {
+          inputPain.value = value;
+          highlightMatchingPainChip(value);
+        });
+        return btn;
+      }
+
+      function highlightMatchingPainChip(currentVal) {
+        const clean = (currentVal || '').trim().toLowerCase();
+        document.querySelectorAll('.pain-chip').forEach((chip) => {
+          const isMatch = chip.dataset.pain.toLowerCase() === clean && clean !== '';
+          if (isMatch) {
+            chip.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+            chip.classList.add('border-teal-600', 'bg-teal-50', 'text-teal-900', 'ring-2', 'ring-teal-500/30');
+          } else {
+            chip.classList.remove('border-teal-600', 'bg-teal-50', 'text-teal-900', 'ring-2', 'ring-teal-500/30');
+            chip.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          }
+        });
+      }
+
+      // Kombiniert Standard-Aktivitäten mit den letzten 6 eigenen Aktivitäten des Nutzers
+      function renderActivityTags() {
+        const recentCustom = [];
+        entries.forEach((entry) => {
+          if (entry.activity && entry.activity !== 'Keine Angabe') {
+            entry.activity.split(',').forEach((part) => {
+              const clean = part.trim();
+              if (
+                clean &&
+                !DEFAULT_ACTIVITIES.some((d) => d.toLowerCase() === clean.toLowerCase()) &&
+                !recentCustom.some((r) => r.toLowerCase() === clean.toLowerCase())
+              ) {
+                recentCustom.push(clean);
+              }
+            });
+          }
+        });
+
+        const allTags = [...recentCustom.slice(0, 6), ...DEFAULT_ACTIVITIES];
+        activityTagsContainer.innerHTML = '';
+
+        allTags.forEach((tag) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 active:bg-teal-100 border border-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95';
+          btn.textContent = '+ ' + tag;
+          btn.addEventListener('click', () => appendActivityTag(tag));
+          activityTagsContainer.appendChild(btn);
+        });
+      }
+
+      function appendActivityTag(tag) {
+        const current = inputActivity.value.trim();
+        if (!current) {
+          inputActivity.value = tag;
+          return;
+        }
+        const existingParts = current.split(',').map((s) => s.trim().toLowerCase());
+        if (!existingParts.includes(tag.toLowerCase())) {
+          inputActivity.value = current + ', ' + tag;
+        }
+      }
+
+      // ===================================================================
+      // 4. EVENT-LISTENER & BEARBEITUNGSMODUS
+      // ===================================================================
+      function bindEvents() {
+        // Hilfe-Drawer
+        document.getElementById('btn-toggle-help').addEventListener('click', () => {
+          document.getElementById('help-drawer').classList.toggle('hidden');
+        });
+        document.getElementById('btn-close-help').addEventListener('click', () => {
+          document.getElementById('help-drawer').classList.add('hidden');
+        });
+
+        // Zeit-Schnellbuttons
+        document.querySelectorAll('.time-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setDateTimeOffset(Number(btn.dataset.offset));
+          });
+        });
+
+        inputDatetime.addEventListener('change', () => {
+          timeBadge.textContent = 'Gewählte Zeit';
+          document.querySelectorAll('.time-preset-btn').forEach((btn) => {
+            btn.className =
+              'time-preset-btn min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition';
+          });
+        });
+
+        // Freitext-Abgleich mit Schmerz-Chips
+        inputPain.addEventListener('input', () => {
+          highlightMatchingPainChip(inputPain.value);
+        });
+
+        // Schmerzstärke Slider
+        inputIntensity.addEventListener('input', (e) => {
+          updateIntensityUI(Number(e.target.value));
+        });
+
+        // Bearbeitung abbrechen
+        btnCancelEdit.addEventListener('click', resetFormState);
+
+        // Formular absenden (Neu oder Bearbeiten)
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const painValue = inputPain.value.trim();
+          const datetimeValue = inputDatetime.value;
+
+          if (!painValue) {
+            inputPain.focus();
+            showToast('Bitte wähle oder schreibe einen Schmerz.', '⚠️');
+            return;
+          }
+
+          const entryData = {
+            id: editingEntryId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            datetime: datetimeValue || formatForDatetimeLocal(new Date()),
+            pain: painValue,
+            intensity: normalizeIntensity(inputIntensity.value),
+            activity: inputActivity.value.trim() || 'Keine Angabe'
+          };
+
+          if (editingEntryId) {
+            const idx = entries.findIndex((item) => item.id === editingEntryId);
+            if (idx !== -1) {
+              entries[idx] = entryData;
+            }
+            showToast('Änderungen gespeichert!', '✅');
+          } else {
+            entries.unshift(entryData);
+            showToast('Eintrag erfolgreich gespeichert!', '✅');
+          }
+
+          // Nach Datum absteigend sortieren
+          entries.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+
+          saveEntries();
+          resetFormState();
+          renderPainChips();
+          renderActivityTags();
+        });
+
+        // Tab-Navigation unten
+        tabEntry.addEventListener('click', () => switchTab('entry'));
+        tabHistory.addEventListener('click', () => switchTab('history'));
+
+        // Filter im Verlauf
+        filterPainSelect.addEventListener('change', renderEntriesList);
+
+        // Löschen-Dialog
+        btnCancelDelete.addEventListener('click', () => {
+          pendingDeleteId = null;
+          confirmModal.classList.add('hidden');
+        });
+        btnConfirmDelete.addEventListener('click', () => {
+          if (pendingDeleteId) {
+            entries = entries.filter((item) => item.id !== pendingDeleteId);
+            saveEntries();
+            renderHistoryView();
+            renderPainChips();
+            renderActivityTags();
+            showToast('Eintrag gelöscht.', '🗑️');
+          }
+          pendingDeleteId = null;
+          confirmModal.classList.add('hidden');
+        });
+
+        // Export & Import
+        document.getElementById('btn-export-csv').addEventListener('click', exportAsCSV);
+        document.getElementById('btn-export-json').addEventListener('click', exportAsJSON);
+        document.getElementById('input-import-json').addEventListener('change', importFromJSON);
+      }
+
+      function startEditingEntry(entry) {
+        editingEntryId = entry.id;
+        editBanner.classList.remove('hidden');
+        btnSubmitLabel.textContent = 'Änderungen speichern';
+
+        inputDatetime.value = entry.datetime;
+        timeBadge.textContent = 'Bearbeitung';
+        document.querySelectorAll('.time-preset-btn').forEach((btn) => {
+          btn.className =
+            'time-preset-btn min-h-[44px] rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition';
+        });
+
+        inputPain.value = entry.pain;
+        highlightMatchingPainChip(entry.pain);
+        updateIntensityUI(entry.intensity);
+        inputActivity.value = entry.activity === 'Keine Angabe' ? '' : entry.activity;
+
+        switchTab('entry');
+      }
+
+      function resetFormState() {
+        editingEntryId = null;
+        editBanner.classList.add('hidden');
+        btnSubmitLabel.textContent = 'Eintrag speichern';
+
+        inputPain.value = '';
+        inputActivity.value = '';
+        setDateTimeOffset(0);
+        updateIntensityUI(5);
+        highlightMatchingPainChip('');
+      }
+
+      function switchTab(tab) {
+        if (tab === 'entry') {
+          viewEntry.classList.remove('hidden');
+          viewHistory.classList.add('hidden');
+
+          tabEntry.className =
+            'min-h-[52px] rounded-2xl bg-teal-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95';
+          tabHistory.className =
+            'min-h-[52px] rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95 relative';
+        } else {
+          viewEntry.classList.add('hidden');
+          viewHistory.classList.remove('hidden');
+
+          tabHistory.className =
+            'min-h-[52px] rounded-2xl bg-teal-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 relative';
+          tabEntry.className =
+            'min-h-[52px] rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95';
+
+          renderHistoryView();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ===================================================================
+      // 5. MUSTERERKENNUNG (PROZENTUALE ZUSAMMENHÄNGE) & VERLAUF
+      // ===================================================================
+      function renderHistoryView() {
+        totalCountBadge.textContent = `${entries.length} ${entries.length === 1 ? 'Eintrag' : 'Einträge'}`;
+        updateFilterDropdown();
+        renderPatterns();
+        renderEntriesList();
+      }
+
+      function updateFilterDropdown() {
+        const currentVal = filterPainSelect.value;
+        const uniquePains = [...new Set(entries.map((e) => e.pain))];
+        filterPainSelect.innerHTML = '<option value="ALL">Alle Schmerzen (' + entries.length + ')</option>';
+        uniquePains.forEach((pain) => {
+          const opt = document.createElement('option');
+          opt.value = pain;
+          opt.textContent = pain;
+          filterPainSelect.appendChild(opt);
+        });
+        if (uniquePains.includes(currentVal)) {
+          filterPainSelect.value = currentVal;
+        }
+      }
+
+      function renderPatterns() {
+        if (entries.length === 0) {
+          patternsContainer.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center space-y-1">
+              <p class="text-sm font-semibold text-slate-700">Noch keine Daten für Muster vorhanden</p>
+              <p class="text-xs text-slate-500">Trage deinen ersten Schmerz ein, um Zusammenhänge automatisch zu erkennen.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const painCounts = {};
+        const activityCounts = {};
+        const pairCounts = {};
+        const timeOfDay = { Morgens: 0, Mittags: 0, Abends: 0, Nachts: 0 };
+
+        entries.forEach((entry) => {
+          const painKey = entry.pain.trim();
+          painCounts[painKey] = (painCounts[painKey] || 0) + 1;
+
+          const hour = new Date(entry.datetime).getHours();
+          if (hour >= 5 && hour < 11) timeOfDay.Morgens++;
+          else if (hour >= 11 && hour < 17) timeOfDay.Mittags++;
+          else if (hour >= 17 && hour < 23) timeOfDay.Abends++;
+          else timeOfDay.Nachts++;
+
+          if (entry.activity && entry.activity !== 'Keine Angabe') {
+            const acts = entry.activity
+              .split(',')
+              .map((a) => a.trim())
+              .filter(Boolean);
+
+            acts.forEach((act) => {
+              activityCounts[act] = (activityCounts[act] || 0) + 1;
+              const pairKey = `${painKey}|||${act}`;
+              pairCounts[pairKey] = (pairCounts[pairKey] || 0) + 1;
+            });
+          }
+        });
+
+        const topPain = Object.entries(painCounts).sort((a, b) => b[1] - a[1])[0];
+        const topActivity = Object.entries(activityCounts).sort((a, b) => b[1] - a[1])[0];
+        const topPairs = Object.entries(pairCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 4);
+        const topTime = Object.entries(timeOfDay).sort((a, b) => b[1] - a[1])[0];
+
+        let pairsHtml = '';
+        if (topPairs.length > 0) {
+          pairsHtml = topPairs
+            .map(([rawKey, count]) => {
+              const [painName, actName] = rawKey.split('|||');
+              const totalForPain = painCounts[painName] || 1;
+              const percent = Math.round((count / totalForPain) * 100);
+              return `
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80 text-xs gap-2">
+                  <div class="text-slate-800 leading-snug">
+                    Bei <span class="font-extrabold">${escapeHtml(painName)}</span>:
+                    <span class="font-extrabold text-amber-950">${percent} %</span> davor
+                    <span class="font-bold underline decoration-amber-400">„${escapeHtml(actName)}“</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-extrabold shrink-0">${count}/${totalForPain}</span>
+                </div>
+              `;
+            })
+            .join('');
+        } else {
+          pairsHtml = `<p class="text-xs text-slate-500">Trage bei „Was habe ich davor gemacht?“ Tätigkeiten ein, um Auslöser-Paare mit Prozentwert zu sehen.</p>`;
+        }
+
+        patternsContainer.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-teal-50/80 border border-teal-200/70">
+              <div class="text-[11px] font-bold text-teal-800 uppercase">Häufigster Schmerz</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">${topPain ? escapeHtml(topPain[0]) : '–'}</div>
+              <div class="text-xs text-teal-700 font-semibold">${topPain ? topPain[1] + '× aufgetreten' : ''}</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200/70">
+              <div class="text-[11px] font-bold text-indigo-800 uppercase">Häufigste Tageszeit</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${topTime ? topTime[0] : '–'}</div>
+              <div class="text-xs text-indigo-700 font-semibold">${topTime ? topTime[1] + '× in diesem Zeitraum' : ''}</div>
+            </div>
+          </div>
+
+          ${
+            topActivity
+              ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Häufigste Tätigkeit davor</div>
+                    <div class="text-sm font-extrabold text-slate-900">${escapeHtml(topActivity[0])}</div>
+                  </div>
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800">${topActivity[1]}×</span>
+                </div>`
+              : ''
+          }
+
+          <div class="space-y-1.5 pt-1">
+            <div class="text-xs font-bold text-slate-700">Erkannte Auslöser-Zusammenhänge:</div>
+            ${pairsHtml}
+          </div>
+        `;
+      }
+
+      function renderEntriesList() {
+        const filterVal = filterPainSelect.value;
+        const filtered =
+          filterVal === 'ALL' ? entries : entries.filter((e) => e.pain === filterVal);
+
+        if (filtered.length === 0) {
+          entriesList.innerHTML = `
+            <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 text-sm text-slate-500">
+              Keine Einträge für diese Auswahl gefunden.
+            </div>
+          `;
+          return;
+        }
+
+        entriesList.innerHTML = '';
+
+        filtered.forEach((entry) => {
+          const dateObj = new Date(entry.datetime);
+          const dateStr = dateObj.toLocaleDateString('de-DE', {
+            weekday: 'short',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          });
+          const timeStr = dateObj.toLocaleTimeString('de-DE', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          const meta = getIntensityMeta(entry.intensity);
+          const intensityBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${meta.badgeClass}">${meta.score}/10 · ${meta.label}</span>`;
+
+          const card = document.createElement('article');
+          card.className =
+            'bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex items-start justify-between gap-2.5';
+
+          card.innerHTML = `
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
+                <span>📅 ${dateStr}</span>
+                <span>⏰ ${timeStr} Uhr</span>
+                ${intensityBadge}
+              </div>
+              <div class="text-base font-extrabold text-slate-900 break-words">
+                ${escapeHtml(entry.pain)}
+              </div>
+              <div class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
+                <span class="font-bold text-slate-700">Davor:</span> ${escapeHtml(entry.activity)}
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1 shrink-0">
+              <button
+                type="button"
+                data-action="edit"
+                aria-label="Eintrag bearbeiten"
+                class="min-w-[42px] min-h-[42px] rounded-xl text-slate-400 hover:text-teal-700 hover:bg-teal-50 flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-action="delete"
+                aria-label="Eintrag löschen"
+                class="min-w-[42px] min-h-[42px] rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          `;
+
+          card.querySelector('[data-action="edit"]').addEventListener('click', () => {
+            startEditingEntry(entry);
+          });
+
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            pendingDeleteId = entry.id;
+            confirmModal.classList.remove('hidden');
+          });
+
+          entriesList.appendChild(card);
+        });
+      }
+
+      // ===================================================================
+      // 6. EXPORT & BACKUP FUNKTIONEN (CSV & JSON)
+      // ===================================================================
+      function exportAsCSV() {
+        if (entries.length === 0) {
+          showToast('Keine Einträge zum Exportieren.', '⚠️');
+          return;
+        }
+        // BOM für korrekte Umlaute in Excel
+        let csv = '\uFEFFDatum;Uhrzeit;Schmerz;Stärke (1-10);Was davor gemacht\n';
+        entries.forEach((e) => {
+          const d = new Date(e.datetime);
+          const dateStr = d.toLocaleDateString('de-DE');
+          const timeStr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+          const clean = (txt) => `"${String(txt || '').replace(/"/g, '""')}"`;
+          const meta = getIntensityMeta(e.intensity);
+          csv += `${clean(dateStr)};${clean(timeStr)};${clean(e.pain)};${clean(meta.score + '/10 (' + meta.label + ')')};${clean(e.activity)}\n`;
+        });
+
+        triggerDownload(csv, `SchmerzKompass_${getTodayStamp()}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV-Tabelle heruntergeladen!', '📊');
+      }
+
+      function exportAsJSON() {
+        if (entries.length === 0) {
+          showToast('Keine Einträge zum Sichern.', '⚠️');
+          return;
+        }
+        const json = JSON.stringify(entries, null, 2);
+        triggerDownload(json, `SchmerzKompass_Backup_${getTodayStamp()}.json`, 'application/json');
+        showToast('Backup-Datei gespeichert!', '📥');
+      }
+
+      function importFromJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Ungültiges Format');
+
+            const existingIds = new Set(entries.map((item) => item.id));
+            let addedCount = 0;
+
+            imported.forEach((item) => {
+              if (item && item.pain && item.datetime && !existingIds.has(item.id)) {
+                entries.push({
+                  id: item.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                  datetime: item.datetime,
+                  pain: String(item.pain),
+                  intensity: normalizeIntensity(item.intensity),
+                  activity: item.activity || 'Keine Angabe'
+                });
+                addedCount++;
+              }
+            });
+
+            entries.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+            saveEntries();
+            renderHistoryView();
+            renderPainChips();
+            renderActivityTags();
+            showToast(`${addedCount} Einträge wiederhergestellt!`, '✅');
+          } catch (err) {
+            showToast('Datei konnte nicht gelesen werden.', '❌');
+          }
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+
+      function triggerDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function getTodayStamp() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      // ===================================================================
+      // 7. HILFSFUNKTIONEN (TOAST & XSS-SCHUTZ)
+      // ===================================================================
+      let toastTimeout = null;
+      function showToast(message, icon = '✅') {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = message;
+        document.getElementById('toast-icon').textContent = icon;
+
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // App starten
+      init();
+    })();
+  </script>
+</body>
+</html>
+```
