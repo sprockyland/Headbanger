@@ -10,9 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="SchmerzKompass" />
   <title>SchmerzKompass – Einfaches Schmerz-Tagebuch</title>
 
-  <!-- Platzhalter für dynamisch generierte hochauflösende PNG-App-Icons (512x512 & 180x180) -->
-  <link id="app-icon" rel="icon" type="image/png" href="" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <!-- Echtes Web-App-Manifest & App-Icons -->
+  <link rel="manifest" href="./aua.json" />
+  <link id="app-icon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
 
   <!-- Tailwind CSS für responsives Mobile-First-Design -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -54,17 +55,13 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- Kreatives Eigenes SVG-Logo: SchmerzKompass (Kompassnadel + Herz-Puls-Linie) -->
+        <!-- Kreatives Eigenes SVG-Logo: SchmerzKompass -->
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-800 flex items-center justify-center shadow-md shadow-teal-700/20 shrink-0">
           <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- Äußerer Kompassring -->
             <circle cx="32" cy="32" r="24" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9"/>
-            <!-- Himmelsrichtungs-Markierungen -->
             <path d="M32 4V9M32 55V60M4 32H9M55 32H60" stroke="#99f6e4" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Kompassnadel Nord (Weiß) & Süd (Warmes Bernstein) -->
             <polygon points="32,12 38,31 26,31" fill="#ffffff"/>
             <polygon points="32,52 38,33 26,33" fill="#fbbf24"/>
-            <!-- Feiner Puls-Punkt in der Mitte -->
             <circle cx="32" cy="32" r="3.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
           </svg>
         </div>
@@ -90,32 +87,39 @@
       </button>
     </div>
 
-    <!-- Aufklappbare Info-Box: Wie speichere ich die HTML auf dem Handy-Startbildschirm? -->
+    <!-- Aufklappbare Info-Box -->
     <div id="help-drawer" class="hidden bg-teal-900 text-white border-t border-teal-800">
-      <div class="max-w-lg mx-auto px-4 py-4 text-sm space-y-2.5">
+      <div class="max-w-lg mx-auto px-4 py-4 text-sm space-y-3">
         <div class="flex items-center justify-between">
           <span class="font-bold text-teal-200 flex items-center gap-2">
-            📱 Als App mit eigenem Logo auf den Startbildschirm
+            📱 Als App auf dem Startbildschirm speichern
           </span>
           <button type="button" id="btn-close-help" class="text-teal-200 hover:text-white p-1 font-bold text-base">✕</button>
         </div>
         <p class="text-teal-50 text-xs leading-relaxed">
-          Deine Einträge bleiben <strong>100 % privat und offline</strong> auf deinem Handy. Damit Android &amp; iOS das <strong>SchmerzKompass-Logo</strong> statt des HTML-Symbols anzeigen, generiert die App automatisch ein hochauflösendes PNG-Icon.
+          Deine Einträge bleiben <strong>100 % privat und lokal</strong> auf deinem Gerät gespeichert.
         </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div class="bg-teal-800/80 p-2.5 rounded-xl border border-teal-700 space-y-1">
-            <div class="font-bold text-amber-300">🤖 Android (Chrome)</div>
-            <p class="text-teal-100">Oben rechts auf <strong>⋮ Menü</strong> tippen → <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
-            <p class="text-[11px] text-teal-200/90 leading-snug pt-0.5">
-              <strong>Wichtiger Hinweis:</strong> Bei lokal gespeicherten Dateien (<code>file://</code>) blockiert Android aus Sicherheitsgründen manchmal eigene Verknüpfungs-Icons. Öffnest du die Datei über einen Weblink (z. B. kostenlos via GitHub Pages / Netlify Drop) oder eine kleine lokale Server-App, erscheint sofort das echte Kompass-Logo!
-            </p>
+            <div class="font-bold text-amber-300">🤖 Android (Chrome / Samsung)</div>
+            <p class="text-teal-100">Im Browser-Menü (<strong>⋮</strong> oder <strong>≡</strong>) auf <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong> tippen.</p>
           </div>
           <div class="bg-teal-800/80 p-2.5 rounded-xl border border-teal-700 space-y-1">
             <div class="font-bold text-amber-300">🍎 iPhone / iPad (Safari)</div>
             <p class="text-teal-100">Unten auf das <strong>Teilen-Symbol (↑)</strong> tippen → <strong>„Zum Home-Bildschirm“</strong> wählen.</p>
-            <p class="text-[11px] text-teal-200/90 leading-snug pt-0.5">
-              Safari übernimmt das generierte 180×180 PNG-Logo direkt als App-Symbol auf deinen Home-Bildschirm.
-            </p>
+          </div>
+        </div>
+
+        <!-- Hilfs-Buttons zum Herunterladen der beiden PNG-Icons für GitHub -->
+        <div class="pt-1 border-t border-teal-800/90 space-y-1.5">
+          <div class="text-[11px] font-semibold text-teal-200">PNG-Icons für GitHub herunterladen:</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-dl-icon-192" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold transition">
+              ⬇ icon-192.png
+            </button>
+            <button type="button" id="btn-dl-icon-512" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold transition">
+              ⬇ icon-512.png
+            </button>
           </div>
         </div>
       </div>
@@ -123,7 +127,7 @@
   </header>
 
   <!-- =====================================================================
-       HAUPTBEREICH (CONTAINER MAX-W-LG FÜR PERFEKTE SMARTPHONE-ERGONOMIE)
+       HAUPTBEREICH
   ====================================================================== -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
 
@@ -131,7 +135,6 @@
          ANSICHT 1: SCHNELLEINGABE ("+ NEUER EINTRAG" / BEARBEITEN)
     ==================================================================== -->
     <section id="view-entry" class="space-y-4">
-      <!-- Hinweisbanner beim Bearbeiten eines bestehenden Eintrags -->
       <div id="edit-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-xs">
         <div class="text-xs font-bold flex items-center gap-2">
           <span>✏️</span>
@@ -156,7 +159,6 @@
             </span>
           </div>
 
-          <!-- Großes Touch-Feld für Datum & Uhrzeit -->
           <input
             type="datetime-local"
             id="input-datetime"
@@ -164,7 +166,6 @@
             class="w-full min-h-[50px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
           />
 
-          <!-- Schnell-Buttons für Zeitversatz -->
           <div class="grid grid-cols-4 gap-1.5">
             <button type="button" data-offset="0" class="time-preset-btn min-h-[44px] rounded-xl text-xs font-bold bg-teal-600 text-white shadow-sm active:scale-95 transition">
               Jetzt
@@ -191,12 +192,8 @@
             <span class="text-xs text-slate-400">Tippen oder schreiben</span>
           </div>
 
-          <!-- Große Schnellauswahl-Chips (Standard + eigene gemerkte Schmerzen) -->
-          <div id="pain-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <!-- Wird dynamisch per JS befüllt -->
-          </div>
+          <div id="pain-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
 
-          <!-- Freitextfeld für individuelle Schmerzart / genauere Stelle -->
           <input
             type="text"
             id="input-pain"
@@ -205,7 +202,6 @@
             class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
           />
 
-          <!-- Dezenter, optionaler 1–10 Schmerzstärke-Slider (Standard: 5) -->
           <div class="pt-1.5 bg-slate-50/90 p-3 rounded-xl border border-slate-200/70 space-y-2">
             <div class="flex items-center justify-between">
               <label for="input-intensity" class="text-xs font-semibold text-slate-600">
@@ -240,7 +236,6 @@
             </label>
           </div>
 
-          <!-- Eingabefeld für vorherige Tätigkeit -->
           <input
             type="text"
             id="input-activity"
@@ -248,12 +243,9 @@
             class="w-full min-h-[50px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
           />
 
-          <!-- Schnell-Tags (Standard + zuletzt genutzte Aktivitäten) -->
           <div class="space-y-1.5">
             <span class="block text-xs font-semibold text-slate-500">Schnell auswählen (Mehrfach möglich):</span>
-            <div id="activity-tags" class="flex flex-wrap gap-2">
-              <!-- Wird per JS mit Standard- & eigenen letzten Aktivitäten befüllt -->
-            </div>
+            <div id="activity-tags" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
@@ -273,11 +265,11 @@
     </section>
 
     <!-- ===================================================================
-         ANSICHT 2: VERLAUF & MUSTERERKENNUNG ("VERLAUF & MUSTER")
+         ANSICHT 2: VERLAUF & MUSTERERKENNUNG
     ==================================================================== -->
     <section id="view-history" class="hidden space-y-5">
 
-      <!-- MUSTER-AUSWERTUNG (ZUSAMMENHÄNGE AUF EINEN BLICK) -->
+      <!-- MUSTER-AUSWERTUNG -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -288,7 +280,6 @@
           </span>
         </div>
 
-        <!-- Muster-Inhalt wird dynamisch gerendert -->
         <div id="patterns-container" class="space-y-3">
           <p class="text-sm text-slate-500">Noch keine Einträge vorhanden. Starte mit deinem ersten Eintrag!</p>
         </div>
@@ -307,13 +298,10 @@
           </select>
         </div>
 
-        <!-- Kartenliste der Einträge -->
-        <div id="entries-list" class="space-y-3">
-          <!-- Karten werden per JS eingefügt -->
-        </div>
+        <div id="entries-list" class="space-y-3"></div>
       </div>
 
-      <!-- EXPORT & BACKUP BEREICH (FÜR ARZT & HANDY-SICHERUNG) -->
+      <!-- EXPORT & BACKUP BEREICH -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
         <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
           <span>💾</span> Export & Datensicherung
@@ -338,7 +326,6 @@
           </button>
         </div>
 
-        <!-- Backup wiederherstellen -->
         <div class="pt-1">
           <label for="input-import-json" class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-dashed border-slate-300 hover:border-teal-500 text-slate-600 hover:text-teal-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
             <span>📤</span> Backup-Datei laden (JSON wiederherstellen)
@@ -352,7 +339,7 @@
   </main>
 
   <!-- =====================================================================
-       UNTERE TAB-NAVIGATION (EINHAND-BEDIENUNG MIT DAUMEN)
+       UNTERE TAB-NAVIGATION
   ====================================================================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
     <div class="max-w-lg mx-auto px-4 py-2 grid grid-cols-2 gap-3">
@@ -382,7 +369,7 @@
   </nav>
 
   <!-- =====================================================================
-       TOAST-BENACHRICHTIGUNG & EIGENER BESTÄTIGUNGSDIALOG (STATT ALERT/CONFIRM)
+       TOAST-BENACHRICHTIGUNG & LÖSCHEN-DIALOG
   ====================================================================== -->
   <div
     id="toast"
@@ -396,7 +383,6 @@
     </div>
   </div>
 
-  <!-- Bestätigungs-Modal zum Löschen -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <h4 class="text-base font-extrabold text-slate-900">Eintrag wirklich löschen?</h4>
@@ -413,13 +399,12 @@
   </div>
 
   <!-- =====================================================================
-       JAVASCRIPT LOGIK: PNG-ICON-GENERATOR, DATENHALTUNG & MUSTERERKENNUNG
+       JAVASCRIPT LOGIK
   ====================================================================== -->
   <script>
     (function () {
       'use strict';
 
-      // --- Konstanten & Speicher-Schlüssel ---
       const STORAGE_KEY = 'schmerzkompass_entries_v1';
       const DEFAULT_PAINS = [
         { label: 'Kopf', value: 'Kopfschmerzen', icon: '🤕' },
@@ -442,12 +427,10 @@
         'Essen / Trinken'
       ];
 
-      // --- App-Zustand ---
       let entries = [];
       let pendingDeleteId = null;
       let editingEntryId = null;
 
-      // --- DOM-Elemente ---
       const form = document.getElementById('pain-form');
       const editBanner = document.getElementById('edit-banner');
       const btnCancelEdit = document.getElementById('btn-cancel-edit');
@@ -478,10 +461,10 @@
       const btnConfirmDelete = document.getElementById('btn-confirm-delete');
 
       // ===================================================================
-      // 1. INITIALISIERUNG & HOCHAUFLÖSENDES PNG-ICON + PWA MANIFEST
+      // 1. INITIALISIERUNG & SERVICE WORKER REGISTRIERUNG
       // ===================================================================
       function init() {
-        setupAppIconsAndManifest();
+        registerServiceWorker();
         loadEntries();
         setDateTimeOffset(0);
         updateIntensityUI(5);
@@ -491,19 +474,25 @@
         updateNavBadge();
       }
 
-      // Zeichnet das SchmerzKompass-Logo hochauflösend auf ein HTML5 Canvas (512x512 & 180x180)
-      // und erzeugt echte PNG Data-URLs, damit iOS Safari & Android Chrome das Logo statt eines HTML-Icons zeigen.
+      function registerServiceWorker() {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./aua-sw.js').catch(() => {});
+          });
+        }
+      }
+
+      // PNG-Icon-Generator (für den direkten Export der beiden GitHub-Dateien icon-192.png & icon-512.png)
       function generateCompassIconPng(size) {
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext('2d');
-        const s = size / 512; // Skalierungsfaktor für gestochen scharfe Vektor-Geometrie
+        const s = size / 512;
 
         ctx.save();
         ctx.scale(s, s);
 
-        // 1. Edler dunkler/türkiser Verlaufshintergrund mit abgerundeten Ecken
         const radius = 112;
         ctx.beginPath();
         ctx.moveTo(radius, 0);
@@ -525,14 +514,12 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Dezenter Lichtglanz oben links
         const glowGrad = ctx.createRadialGradient(140, 120, 10, 180, 180, 320);
         glowGrad.addColorStop(0, 'rgba(45, 212, 191, 0.28)');
         glowGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
         ctx.fillStyle = glowGrad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // 2. Sanfte Puls-/Vitalwelle im Hintergrund des Kompasses
         ctx.beginPath();
         ctx.moveTo(44, 290);
         ctx.lineTo(148, 290);
@@ -548,21 +535,18 @@
         ctx.lineJoin = 'round';
         ctx.stroke();
 
-        // 3. Äußerer Kompass-Ring
         ctx.beginPath();
         ctx.arc(256, 256, 178, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
         ctx.lineWidth = 16;
         ctx.stroke();
 
-        // Innerer feiner Skalenring
         ctx.beginPath();
         ctx.arc(256, 256, 150, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(153, 246, 228, 0.45)';
         ctx.lineWidth = 4;
         ctx.stroke();
 
-        // 4. Himmelsrichtungs-Markierungen (N, O, S, W)
         ctx.strokeStyle = '#99f6e4';
         ctx.lineWidth = 12;
         ctx.lineCap = 'round';
@@ -579,12 +563,10 @@
           ctx.stroke();
         });
 
-        // 5. Kompass-Rose / Nadel (leicht geneigt auf 32° für dynamischen Fokus)
         ctx.save();
         ctx.translate(256, 256);
         ctx.rotate((28 * Math.PI) / 180);
 
-        // Nord-Spitze (Strahlendes Weiß)
         ctx.beginPath();
         ctx.moveTo(0, -138);
         ctx.lineTo(36, 0);
@@ -593,7 +575,6 @@
         ctx.fillStyle = '#ffffff';
         ctx.fill();
 
-        // Süd-Spitze (Warmes Bernstein-Gold)
         ctx.beginPath();
         ctx.moveTo(0, 138);
         ctx.lineTo(36, 0);
@@ -602,7 +583,6 @@
         ctx.fillStyle = '#fbbf24';
         ctx.fill();
 
-        // Zentraler Kompass-Pivot
         ctx.beginPath();
         ctx.arc(0, 0, 22, 0, Math.PI * 2);
         ctx.fillStyle = '#0f766e';
@@ -617,50 +597,14 @@
         return canvas.toDataURL('image/png');
       }
 
-      function setupAppIconsAndManifest() {
-        try {
-          const png512 = generateCompassIconPng(512);
-          const png180 = generateCompassIconPng(180);
-
-          // Setzt echtes PNG Favicon & Apple Touch Icon im <head>
-          const iconLink = document.getElementById('app-icon');
-          const appleLink = document.getElementById('apple-touch-icon');
-          if (iconLink) iconLink.href = png512;
-          if (appleLink) appleLink.href = png180;
-
-          // Erzeugt dynamisches Web App Manifest als Blob mit PNG-Icon ("any maskable")
-          const manifest = {
-            name: 'SchmerzKompass',
-            short_name: 'SchmerzKompass',
-            description: 'Einfaches Schmerz-Tagebuch zur Erkennung von Auslösern und Mustern.',
-            start_url: '.',
-            display: 'standalone',
-            background_color: '#f8fafc',
-            theme_color: '#0f766e',
-            icons: [
-              {
-                src: png180,
-                sizes: '180x180',
-                type: 'image/png',
-                purpose: 'any'
-              },
-              {
-                src: png512,
-                sizes: '512x512',
-                type: 'image/png',
-                purpose: 'any maskable'
-              }
-            ]
-          };
-
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const manifestLink = document.createElement('link');
-          manifestLink.rel = 'manifest';
-          manifestLink.href = URL.createObjectURL(blob);
-          document.head.appendChild(manifestLink);
-        } catch (e) {
-          // Fallback falls Canvas/Blob im eingeschränkten Kontext blockiert wird
-        }
+      function downloadIconFile(size) {
+        const dataUrl = generateCompassIconPng(size);
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `icon-${size}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
       }
 
       // ===================================================================
@@ -730,7 +674,6 @@
         else if (minutesAgo === 1440) timeBadge.textContent = 'Gestern';
       }
 
-      // Wandelt alte Text-Stärken ("Leicht", "Mittel", "Stark") oder Zahlen in 1-10 um
       function normalizeIntensity(val) {
         if (typeof val === 'number' && !isNaN(val)) return Math.min(10, Math.max(1, val));
         const num = Number(val);
@@ -743,24 +686,12 @@
       function getIntensityMeta(level) {
         const n = normalizeIntensity(level);
         if (n <= 3) {
-          return {
-            score: n,
-            label: 'Leicht',
-            badgeClass: 'bg-emerald-100 text-emerald-800'
-          };
+          return { score: n, label: 'Leicht', badgeClass: 'bg-emerald-100 text-emerald-800' };
         }
         if (n <= 6) {
-          return {
-            score: n,
-            label: 'Mittel',
-            badgeClass: 'bg-amber-100 text-amber-900'
-          };
+          return { score: n, label: 'Mittel', badgeClass: 'bg-amber-100 text-amber-900' };
         }
-        return {
-          score: n,
-          label: 'Stark',
-          badgeClass: 'bg-rose-100 text-rose-800'
-        };
+        return { score: n, label: 'Stark', badgeClass: 'bg-rose-100 text-rose-800' };
       }
 
       function updateIntensityUI(val) {
@@ -770,7 +701,6 @@
         intensityBadge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
       }
 
-      // Rendert Standard-Schmerzchips + bis zu 4 eigene gemerkte Schmerzarten
       function renderPainChips() {
         const customPains = [];
         entries.forEach((e) => {
@@ -827,7 +757,6 @@
         });
       }
 
-      // Kombiniert Standard-Aktivitäten mit den letzten 6 eigenen Aktivitäten des Nutzers
       function renderActivityTags() {
         const recentCustom = [];
         entries.forEach((entry) => {
@@ -875,7 +804,6 @@
       // 4. EVENT-LISTENER & BEARBEITUNGSMODUS
       // ===================================================================
       function bindEvents() {
-        // Hilfe-Drawer
         document.getElementById('btn-toggle-help').addEventListener('click', () => {
           document.getElementById('help-drawer').classList.toggle('hidden');
         });
@@ -883,7 +811,9 @@
           document.getElementById('help-drawer').classList.add('hidden');
         });
 
-        // Zeit-Schnellbuttons
+        document.getElementById('btn-dl-icon-192').addEventListener('click', () => downloadIconFile(192));
+        document.getElementById('btn-dl-icon-512').addEventListener('click', () => downloadIconFile(512));
+
         document.querySelectorAll('.time-preset-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             setDateTimeOffset(Number(btn.dataset.offset));
@@ -898,20 +828,16 @@
           });
         });
 
-        // Freitext-Abgleich mit Schmerz-Chips
         inputPain.addEventListener('input', () => {
           highlightMatchingPainChip(inputPain.value);
         });
 
-        // Schmerzstärke Slider
         inputIntensity.addEventListener('input', (e) => {
           updateIntensityUI(Number(e.target.value));
         });
 
-        // Bearbeitung abbrechen
         btnCancelEdit.addEventListener('click', resetFormState);
 
-        // Formular absenden (Neu oder Bearbeiten)
         form.addEventListener('submit', (e) => {
           e.preventDefault();
           const painValue = inputPain.value.trim();
@@ -942,7 +868,6 @@
             showToast('Eintrag erfolgreich gespeichert!', '✅');
           }
 
-          // Nach Datum absteigend sortieren
           entries.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
 
           saveEntries();
@@ -951,14 +876,11 @@
           renderActivityTags();
         });
 
-        // Tab-Navigation unten
         tabEntry.addEventListener('click', () => switchTab('entry'));
         tabHistory.addEventListener('click', () => switchTab('history'));
 
-        // Filter im Verlauf
         filterPainSelect.addEventListener('change', renderEntriesList);
 
-        // Löschen-Dialog
         btnCancelDelete.addEventListener('click', () => {
           pendingDeleteId = null;
           confirmModal.classList.add('hidden');
@@ -976,7 +898,6 @@
           confirmModal.classList.add('hidden');
         });
 
-        // Export & Import
         document.getElementById('btn-export-csv').addEventListener('click', exportAsCSV);
         document.getElementById('btn-export-json').addEventListener('click', exportAsJSON);
         document.getElementById('input-import-json').addEventListener('change', importFromJSON);
@@ -1038,7 +959,7 @@
       }
 
       // ===================================================================
-      // 5. MUSTERERKENNUNG (PROZENTUALE ZUSAMMENHÄNGE) & VERLAUF
+      // 5. MUSTERERKENNUNG & VERLAUF
       // ===================================================================
       function renderHistoryView() {
         totalCountBadge.textContent = `${entries.length} ${entries.length === 1 ? 'Eintrag' : 'Einträge'}`;
@@ -1263,7 +1184,6 @@
           showToast('Keine Einträge zum Exportieren.', '⚠️');
           return;
         }
-        // BOM für korrekte Umlaute in Excel
         let csv = '\uFEFFDatum;Uhrzeit;Schmerz;Stärke (1-10);Was davor gemacht\n';
         entries.forEach((e) => {
           const d = new Date(e.datetime);
@@ -1345,7 +1265,7 @@
       }
 
       // ===================================================================
-      // 7. HILFSFUNKTIONEN (TOAST & XSS-SCHUTZ)
+      // 7. HILFSFUNKTIONEN
       // ===================================================================
       let toastTimeout = null;
       function showToast(message, icon = '✅') {
@@ -1372,10 +1292,8 @@
           .replace(/'/g, '&#039;');
       }
 
-      // App starten
       init();
     })();
   </script>
 </body>
 </html>
-```
